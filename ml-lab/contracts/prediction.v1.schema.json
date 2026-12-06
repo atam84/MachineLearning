@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ml-lab.local/contracts/prediction.v1.schema.json",
+  "title": "Ligne de prédiction — contrat v1",
+  "description": "Une ligne JSONL écrite sur stdout par les CLI predict (Python, Go, Rust). Les nombres sont comparés avec une tolérance, jamais comme du texte : Go écrit 161000, Python et Rust écrivent 161000.0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "model_id", "prediction"],
+  "properties": {
+    "id": {
+      "description": "Identifiant de l'entrée, recopié tel quel.",
+      "type": "string",
+      "minLength": 1
+    },
+    "model_id": {
+      "description": "Identifiant du modèle qui a produit la prédiction.",
+      "type": "string",
+      "minLength": 1
+    },
+    "prediction": {
+      "description": "Une valeur finie par sortie du modèle, indexée par le nom de la sortie.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+      "additionalProperties": { "type": "number" }
+    }
+  }
+}

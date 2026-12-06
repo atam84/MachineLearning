@@ -1,0 +1,38 @@
+# Projet séries temporelles : prévoir une consommation à plusieurs horizons.
+project: timeseries
+config_version: 1
+seed: 42
+
+data:
+  source:
+    kind: csv
+    path: data/raw/timeseries/consommation/v1/consommation.csv
+    provenance: "À compléter : origine, période, fuseau horaire"
+  dataset_id: consommation-v1
+  time_column: date
+  timezone: UTC                # toutes les dates converties en UTC à la préparation
+  frequency: D                 # D (jour), H (heure)…
+  target: consommation_kwh
+  features: [temperature_c, jour_ferie]
+  lags: [1, 7, 14]             # valeurs passées de la cible utilisées comme features
+
+split:
+  strategy: time               # jamais aléatoire : le futur ne doit pas servir à apprendre le passé
+  cutoffs:
+    train_end: "2025-12-31"
+    val_end: "2026-06-30"      # test = après val_end
+  gap: 0                       # périodes exclues entre partitions si la cible déborde
+
+model:
+  kind: linear_regression      # une sortie par horizon dans le contrat linéaire (outputs)
+  horizons: [1, 7]
+
+evaluation:
+  primary_metric: mae
+  per_horizon: true
+  baseline: seasonal_naive     # valeur observée une saison plus tôt
+  season_length: 7
+
+export:
+  formats: [linear-json]
+  contract: linear-model.v1

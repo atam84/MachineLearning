@@ -1,0 +1,42 @@
+# --- Environnements et secrets locaux
+.env
+.venv/
+python/.venv/
+.bootstrap/
+
+# --- Données et résultats (garder une copie ailleurs si besoin)
+data/raw/*
+data/prepared/*
+runs/*
+!data/raw/.gitkeep
+!data/prepared/.gitkeep
+!runs/.gitkeep
+
+# --- Poids et artefacts volumineux
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.joblib
+*.parquet
+
+# --- Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# --- Go
+go/bin/
+
+# --- Rust
+rust/target/
+
+# --- Éditeurs et systèmes
+.idea/
+.DS_Store
+Thumbs.db

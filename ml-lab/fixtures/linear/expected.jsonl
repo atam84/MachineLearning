@@ -1,0 +1,5 @@
+{"id":"logement-001","model_id":"tabular/run-001","prediction":{"prix_eur":161000}}
+{"id":"logement-002","model_id":"tabular/run-001","prediction":{"prix_eur":111900}}
+{"id":"logement-003","model_id":"tabular/run-001","prediction":{"prix_eur":261000}}
+{"id":"logement-004","model_id":"tabular/run-001","prediction":{"prix_eur":20000}}
+{"id":"logement-005","model_id":"tabular/run-001","prediction":{"prix_eur":84940}}

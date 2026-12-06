@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "model_id": "tabular/bad-weights",
+  "kind": "linear_regression",
+  "features": [
+    {"name": "surface_m2", "unit": "m2"},
+    {"name": "pieces", "unit": "count"}
+  ],
+  "outputs": [
+    {"name": "prix_eur", "unit": "EUR", "intercept": 20000, "weights": [1800]}
+  ]
+}

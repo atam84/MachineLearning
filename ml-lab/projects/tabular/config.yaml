@@ -1,0 +1,57 @@
+# Projet tabulaire : estimer le prix d'un logement (régression).
+# Interface : uv run python -m ml_lab prepare --config ../projects/tabular/config.yaml
+project: tabular
+config_version: 1
+seed: 42
+
+data:
+  # Source synthétique : coefficients connus (20000 + 1800 × surface + 5000 × pièces + bruit),
+  # aucun téléchargement. Voir ml_lab.data.synthetic.make_housing.
+  source:
+    kind: synthetic            # synthetic | csv
+    generator: housing
+    n_samples: 2000
+    noise_std: 15000
+  # Variante avec un fichier réel :
+  # source:
+  #   kind: csv
+  #   path: data/raw/tabular/housing/v1/housing.csv
+  #   provenance: "Origine, date de téléchargement, licence"
+  dataset_id: tabular-v1       # dossier data/prepared/tabular/tabular-v1/
+  id_column: id
+  target: prix_eur
+  features:
+    - {name: surface_m2, unit: m2, dtype: float}
+    - {name: pieces, unit: count, dtype: int}
+  group_column: null           # ex. immeuble_id : un même immeuble jamais dans deux partitions
+
+quality:
+  max_missing_ratio: 0.05      # au-delà, la préparation échoue
+  drop_duplicates_on: [id]
+  ranges:
+    surface_m2: [5, 1000]
+    pieces: [1, 20]
+
+split:
+  strategy: random             # random | group | time
+  ratios: {train: 0.70, val: 0.15, test: 0.15}
+  seed: 42
+
+preprocessing:                 # appris sur train uniquement, appliqué ensuite à val, test et prédiction
+  impute: median               # none | mean | median
+  scale: standard              # none | standard  (exporté dans le contrat linear-model.v1)
+
+model:
+  kind: linear_regression      # linear_regression | ridge | mlp
+  params: {}                   # ex. {alpha: 1.0} pour ridge
+
+evaluation:
+  primary_metric: mae
+  unit: EUR
+  baseline: median_train       # prédire la médiane de train pour toutes les lignes
+  splits: [val]                # test seulement pour la mesure finale
+  plots: [residuals]
+
+export:
+  formats: [linear-json]       # fichier model/linear.v1.json, lu par Go et Rust
+  contract: linear-model.v1

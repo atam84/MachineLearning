@@ -1,0 +1,110 @@
+[project]
+name = "ml-lab"
+version = "0.1.0"
+description = "Laboratoire personnel de Machine Learning et Deep Learning (partie Python)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "numpy>=2.1",
+  "pandas>=2.2",
+  "pyarrow>=17",       # écriture/lecture Parquet (predictions/*.parquet)
+  "scikit-learn>=1.5",
+  "joblib>=1.4",
+  "matplotlib>=3.9",
+  "pyyaml>=6.0",       # configurations projects/*/config.yaml
+  "jsonschema>=4.23",  # validation des contrats
+]
+
+# ---------------------------------------------------------------------------
+# PyTorch : une variante par accélérateur, choisie par scripts/bootstrap.*
+#   uv sync --extra cpu     -> CPU (profil par défaut)
+#   uv sync --extra cu132   -> GPU NVIDIA, pilote CUDA >= 13.2 (R595+), Turing (sm_75) ou plus récent
+#   uv sync --extra cu130   -> GPU NVIDIA, pilote CUDA >= 13.0 (R580+) ; PyTorch 2.14 (dernière version publiée en cu130)
+#   uv sync --extra cu126   -> anciens GPU Maxwell -> Hopper (sm_50 à sm_90) ; PyTorch 2.14 (dernière version en cu126)
+# Les variantes s'excluent mutuellement (voir [tool.uv].conflicts).
+# ---------------------------------------------------------------------------
+[project.optional-dependencies]
+cpu = ["torch>=2.10", "torchvision>=0.25"]
+cu132 = ["torch>=2.15", "torchvision>=0.29"]
+cu130 = ["torch>=2.10,<2.15", "torchvision>=0.25"]
+cu126 = ["torch>=2.10,<2.15", "torchvision>=0.25"]
+# Export ONNX : à activer quand le CNN CPU est validé (uv sync --extra cpu --extra onnx)
+onnx = ["onnx>=1.17", "onnxruntime>=1.20"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "ruff>=0.8",
+  "jupyterlab>=4.2",
+  "ipykernel>=6.29",
+]
+
+[project.scripts]
+ml-lab = "ml_lab.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ml_lab"]
+
+[tool.uv]
+# Le laboratoire cible Linux (dont WSL2) et Windows : le verrou n'est résolu que pour eux.
+environments = ["sys_platform == 'linux'", "sys_platform == 'win32'"]
+conflicts = [
+  [
+    { extra = "cpu" },
+    { extra = "cu132" },
+    { extra = "cu130" },
+    { extra = "cu126" },
+  ],
+]
+
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-cpu", extra = "cpu" },
+  { index = "pytorch-cu132", extra = "cu132" },
+  { index = "pytorch-cu130", extra = "cu130" },
+  { index = "pytorch-cu126", extra = "cu126" },
+]
+torchvision = [
+  { index = "pytorch-cpu", extra = "cpu" },
+  { index = "pytorch-cu132", extra = "cu132" },
+  { index = "pytorch-cu130", extra = "cu130" },
+  { index = "pytorch-cu126", extra = "cu126" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+  "torch: nécessite PyTorch (installé via une variante cpu/cu*)",
+  "gpu: nécessite un GPU CUDA fonctionnel",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]

@@ -1,0 +1,44 @@
+# Projet images : reconnaître des chiffres manuscrits (MNIST) avec un petit CNN.
+project: vision
+config_version: 1
+seed: 42
+device: auto                   # auto | cpu | cuda (prioritaire sur ML_LAB_DEVICE)
+
+data:
+  source:
+    kind: torchvision
+    dataset: MNIST             # téléchargé une fois dans data/raw/vision/mnist/
+    root: data/raw/vision/mnist
+  dataset_id: mnist-v1
+  classes: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+  normalization: {mean: 0.1307, std: 0.3081}
+
+split:
+  strategy: random             # MNIST fournit train/test ; val est tirée de train
+  val_ratio: 0.10
+  seed: 42
+
+model:
+  kind: small_cnn              # ml_lab.models.cnn.SmallCNN
+  params:
+    channels: [16, 32]
+    hidden: 64
+    dropout: 0.1
+
+training:
+  epochs: 3                    # suffisant sur CPU pour dépasser ~98 % d'accuracy
+  batch_size: 64
+  optimizer: {name: adam, lr: 0.001}
+  scheduler: null              # ex. {name: step, step_size: 2, gamma: 0.5}
+  num_workers: 0               # 0 sous Windows évite les soucis de multiprocessing
+  checkpoint_every: 1          # checkpoint-epoch-N.pt (optimiseur, époque, états aléatoires)
+  select_on: val_accuracy
+
+evaluation:
+  primary_metric: accuracy
+  extra_metrics: [f1_macro, confusion_matrix]
+  splits: [val]
+  misclassified_examples: 32
+
+export:
+  formats: [torch]             # onnx quand le modèle CPU est validé (uv sync --extra onnx)

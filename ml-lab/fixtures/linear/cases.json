@@ -1,0 +1,89 @@
+{
+  "description": "Cas de parité partagés par Python (pytest), Go (go test), Rust (cargo test) et scripts/parity.py. Chemins relatifs à ce dossier.",
+  "contract": "linear-model.v1",
+  "tolerance": {
+    "rel": 1e-9,
+    "abs": 1e-6
+  },
+  "cases": [
+    {
+      "name": "brut",
+      "model": "model.json",
+      "input": "input.jsonl",
+      "on_error": "fail",
+      "exit_code": 0,
+      "expected": "expected.jsonl",
+      "rejected": []
+    },
+    {
+      "name": "standardise",
+      "model": "model-scaled.json",
+      "input": "input.jsonl",
+      "on_error": "fail",
+      "exit_code": 0,
+      "expected": "expected-scaled.jsonl",
+      "rejected": []
+    },
+    {
+      "name": "invalides-skip",
+      "model": "model.json",
+      "input": "invalid.jsonl",
+      "on_error": "skip",
+      "exit_code": 0,
+      "expected": "expected-invalid.jsonl",
+      "rejected": [
+        {"line": 2, "code": "missing_feature"},
+        {"line": 3, "code": "invalid_value"},
+        {"line": 4, "code": "invalid_value"},
+        {"line": 5, "code": "invalid_value"},
+        {"line": 6, "code": "unknown_feature"},
+        {"line": 7, "code": "missing_id"},
+        {"line": 8, "code": "missing_features"},
+        {"line": 9, "code": "invalid_record"},
+        {"line": 10, "code": "invalid_json"},
+        {"line": 11, "code": "invalid_json"},
+        {"line": 12, "code": "invalid_json"},
+        {"line": 13, "code": "non_finite_prediction"},
+        {"line": 15, "code": "missing_id"}
+      ]
+    },
+    {
+      "name": "invalides-fail",
+      "model": "model.json",
+      "input": "invalid.jsonl",
+      "on_error": "fail",
+      "exit_code": 4,
+      "expected": null,
+      "rejected": [
+        {"line": 2, "code": "missing_feature"}
+      ]
+    },
+    {
+      "name": "modele-incoherent",
+      "model": "model-bad-weights.json",
+      "input": "input.jsonl",
+      "on_error": "fail",
+      "exit_code": 3,
+      "expected": null,
+      "rejected": []
+    },
+    {
+      "name": "modele-absent",
+      "model": "absent.json",
+      "input": "input.jsonl",
+      "on_error": "fail",
+      "exit_code": 3,
+      "expected": null,
+      "rejected": []
+    },
+    {
+      "name": "entree-absente",
+      "model": "model.json",
+      "input": "absent.jsonl",
+      "on_error": "fail",
+      "exit_code": 4,
+      "expected": null,
+      "rejected": []
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ml-lab.local/contracts/linear-model.v1.schema.json",
+  "title": "Modèle linéaire exporté — contrat v1",
+  "description": "Coefficients d'une régression linéaire (une ou plusieurs sorties) exportés par Python et lus par les CLI Go et Rust. Règles non exprimables en JSON Schema, vérifiées par les trois chargeurs : (1) chaque output.weights a autant d'éléments que features ; (2) preprocessing.mean et preprocessing.scale aussi ; (3) les noms de features sont uniques, les noms d'outputs aussi.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "model_id", "kind", "features", "outputs"],
+  "properties": {
+    "schema_version": {
+      "description": "Version du contrat. Toute rupture de compatibilité crée un nouveau fichier de schéma (v2).",
+      "const": 1
+    },
+    "model_id": {
+      "description": "Identifiant du modèle, en général <projet>/<run_id>. Recopié dans chaque prédiction.",
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "const": "linear_regression"
+    },
+    "features": {
+      "description": "Entrées du modèle, dans l'ordre des coefficients.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/feature" }
+    },
+    "preprocessing": {
+      "description": "Transformation appliquée aux features brutes avant le produit scalaire. Absent = équivalent à {\"type\": \"none\"}.",
+      "$ref": "#/$defs/preprocessing"
+    },
+    "outputs": {
+      "description": "Une entrée par sortie (ex. un horizon de prévision), chacune avec ses coefficients.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/output" }
+    },
+    "metadata": {
+      "description": "Informations libres (run, dataset_id, date d'export, métriques…). Ignorées par les CLI.",
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "unit": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "preprocessing": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "none" }
+          }
+        },
+        {
+          "description": "x' = (x - mean) / scale, comme sklearn.preprocessing.StandardScaler.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "mean", "scale"],
+          "properties": {
+            "type": { "const": "standard_scaler" },
+            "mean": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "number" }
+            },
+            "scale": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "intercept", "weights"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "unit": { "type": "string" },
+        "description": { "type": "string" },
+        "intercept": { "type": "number" },
+        "weights": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "number" }
+        }
+      }
+    }
+  }
+}

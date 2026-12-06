@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "model_id": "tabular/run-001-scaled",
+  "kind": "linear_regression",
+  "features": [
+    {"name": "surface_m2", "unit": "m2"},
+    {"name": "pieces", "unit": "count"}
+  ],
+  "preprocessing": {
+    "type": "standard_scaler",
+    "mean": [80, 3.5],
+    "scale": [25, 1.2]
+  },
+  "outputs": [
+    {
+      "name": "prix_eur",
+      "unit": "EUR",
+      "intercept": 181500,
+      "weights": [45000, 6000]
+    }
+  ],
+  "metadata": {
+    "note": "Équivalent exact de model.json après standardisation : w' = w * scale, b' = b + somme(w * mean). Mêmes prédictions attendues, aux arrondis près."
+  }
+}

@@ -1,0 +1,7 @@
+# Version de Rust du laboratoire. scripts/bootstrap remplace "stable" par la version exacte
+# installée (ex. "1.97.0") au premier lancement, pour que chaque machine compile avec la même.
+# Pour monter de version : remets "stable" (ou un numéro) puis relance le bootstrap.
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

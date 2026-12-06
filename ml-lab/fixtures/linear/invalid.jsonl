@@ -1,0 +1,16 @@
+{"id":"ok-1","features":{"surface_m2":50,"pieces":2}}
+{"id":"bad-missing","features":{"surface_m2":50}}
+{"id":"bad-type","features":{"surface_m2":"50","pieces":2}}
+{"id":"bad-bool","features":{"surface_m2":true,"pieces":2}}
+{"id":"bad-null","features":{"surface_m2":null,"pieces":2}}
+{"id":"bad-unknown","features":{"surface_m2":50,"pieces":2,"etage":3}}
+{"features":{"surface_m2":50,"pieces":2}}
+{"id":"bad-features","features":[50,2]}
+[1,2]
+{"id":"bad-json","features":{"surface_m2":50,
+{"id":"bad-nan","features":{"surface_m2":NaN,"pieces":2}}
+{"id":"bad-overflow","features":{"surface_m2":1e400,"pieces":2}}
+{"id":"bad-inf","features":{"surface_m2":1e308,"pieces":2}}
+   
+{"id":"","features":{"surface_m2":1,"pieces":1}}
+{"id":"ok-2","features":{"surface_m2":100,"pieces":4}}

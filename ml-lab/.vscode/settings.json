@@ -1,0 +1,42 @@
+{
+  "python.testing.pytestEnabled": true,
+  "python.testing.cwd": "${workspaceFolder}/python",
+  "python.testing.pytestArgs": [
+    "tests"
+  ],
+  "jupyter.notebookFileRoot": "${workspaceFolder}/notebooks",
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true
+  },
+  "go.toolsEnvVars": {
+    "GOFLAGS": "-mod=mod"
+  },
+  "gopls": {
+    "build.directoryFilters": [
+      "-python",
+      "-rust",
+      "-data",
+      "-runs"
+    ]
+  },
+  "rust-analyzer.linkedProjects": [
+    "${workspaceFolder}/rust/Cargo.toml"
+  ],
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true
+  },
+  "files.watcherExclude": {
+    "**/python/.venv/**": true,
+    "**/rust/target/**": true,
+    "**/data/**": true,
+    "**/runs/**": true
+  },
+  "files.eol": "\n",
+  "[powershell]": {
+    "files.encoding": "utf8bom",
+    "files.eol": "\r\n"
+  }
+}

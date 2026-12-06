@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "model_id": "tabular/run-001",
+  "kind": "linear_regression",
+  "features": [
+    {"name": "surface_m2", "unit": "m2", "description": "Surface habitable"},
+    {"name": "pieces", "unit": "count", "description": "Nombre de pièces principales"}
+  ],
+  "outputs": [
+    {
+      "name": "prix_eur",
+      "unit": "EUR",
+      "intercept": 20000,
+      "weights": [1800, 5000]
+    }
+  ],
+  "metadata": {
+    "note": "Modèle fictif : prix = 20000 + 1800 * surface_m2 + 5000 * pieces"
+  }
+}
